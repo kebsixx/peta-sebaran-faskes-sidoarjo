@@ -131,7 +131,7 @@ const batas = L.geoJSON(batasData, {
   },
 })
 map.addLayer(batas)
-map.fitBounds(batas.getBounds().pad(0.04), { maxZoom: 11 })
+map.fitBounds(batas.getBounds().pad(0.04))
 
 // --- Toggle layer dari panel ---
 const GROUPS = { rs: rsGroup, pusk: puskGroup, buffer_rs: bufferRS, buffer_pusk: bufferPusk, batas }
