@@ -1,28 +1,37 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Geist", Inter, system-ui, sans-serif;
+}
+
 /* Penyesuaian Leaflet agar selaras dengan Tailwind (preflight tidak merusak kontrol peta). */
 .leaflet-container {
   font-family: inherit;
   background: #e7e5e4;
 }
 
+.leaflet-container * {
+  font-family: inherit !important;
+}
+
 .leaflet-popup-content-wrapper {
   border-radius: 12px;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
 }
 
 .leaflet-popup-content {
   margin: 12px 14px;
   line-height: 1.5;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .leaflet-control-layers {
   border-radius: 10px;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
 }
 
 .leaflet-control-attribution {
   background: rgb(255 255 255 / 0.75) !important;
-  font-size: 10px;
+  font-size: 11px;
+  margin-right: 12px;
+  padding-right: 6px;
 }

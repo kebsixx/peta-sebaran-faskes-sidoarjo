@@ -14,7 +14,7 @@ const esc = (s) =>
 const num = (n) => Number(n ?? 0).toLocaleString('id-ID')
 
 // --- Peta dasar ---
-const map = L.map('map', { zoomControl: true }).setView([-7.457, 112.719], 11)
+const map = L.map('map', { zoomControl: true, attributionControl: false }).setView([-7.457, 112.719], 11)
 
 const basemapHOT = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
   maxZoom: 19,
@@ -29,7 +29,7 @@ const basemapSatelit = L.tileLayer(
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   {
     maxZoom: 19,
-    attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics',
+    attribution: 'Tiles &copy; Esri, Source: Esri, Maxar, Earthstar Geographics',
   },
 )
 basemapHOT.addTo(map)
@@ -55,13 +55,28 @@ const faskesIndex = []
 function popupFaskes(p) {
   const baris = [
     `<strong style="font-size:14px">${esc(p.nama)}</strong>`,
-    `${esc(p.jenis)} — Kec. ${esc(p.kecamatan)}`,
+    `${esc(p.jenis)}, Kec. ${esc(p.kecamatan)}`,
   ]
   if (p.alamat) baris.push(esc(p.alamat))
   return baris.join('<br>')
 }
 
-const faskesData = await loadGeoJSON('faskes')
+const statusEl = document.getElementById('statusMsg')
+statusEl.textContent = 'Memuat data peta…'
+let faskesData, bufferRSData, bufferPuskData, batasData
+try {
+  ;[faskesData, bufferRSData, bufferPuskData, batasData] = await Promise.all([
+    loadGeoJSON('faskes'),
+    loadGeoJSON('buffer_rs'),
+    loadGeoJSON('buffer_puskesmas'),
+    loadGeoJSON('batas_kecamatan'),
+  ])
+  statusEl.textContent = ''
+} catch (err) {
+  statusEl.textContent = 'Data peta gagal dimuat. Periksa koneksi, lalu muat ulang halaman.'
+  statusEl.classList.add('text-red-700')
+  throw err
+}
 L.geoJSON(faskesData, {
   pointToLayer(feature, latlng) {
     const p = feature.properties
@@ -69,7 +84,7 @@ L.geoJSON(faskesData, {
       radius: 7,
       color: '#ffffff',
       weight: 1.6,
-      fillColor: WARNA[p.jenis] ?? '#2563eb',
+      fillColor: WARNA[p.jenis] ?? '#141414',
       fillOpacity: 0.95,
     })
   },
@@ -85,13 +100,13 @@ map.addLayer(rsGroup)
 map.addLayer(puskGroup)
 
 // --- Buffer cakupan ---
-const bufferRS = L.geoJSON(await loadGeoJSON('buffer_rs'), {
+const bufferRS = L.geoJSON(bufferRSData, {
   style: { color: '#e11d48', weight: 1.4, dashArray: '6 4', fillColor: '#fda4af', fillOpacity: 0.16 },
   onEachFeature(feature, layer) {
     layer.bindPopup('<strong>Buffer Rumah Sakit</strong><br>Radius 5.000 m (gabungan semua RS)')
   },
 })
-const bufferPusk = L.geoJSON(await loadGeoJSON('buffer_puskesmas'), {
+const bufferPusk = L.geoJSON(bufferPuskData, {
   style: { color: '#059669', weight: 1.4, dashArray: '6 4', fillColor: '#6ee7b7', fillOpacity: 0.14 },
   onEachFeature(feature, layer) {
     layer.bindPopup('<strong>Buffer Puskesmas</strong><br>Radius 3.000 m (gabungan semua puskesmas)')
@@ -101,7 +116,7 @@ map.addLayer(bufferRS)
 map.addLayer(bufferPusk)
 
 // --- Batas kecamatan + statistik (hasil spatial join) ---
-const batas = L.geoJSON(await loadGeoJSON('batas_kecamatan'), {
+const batas = L.geoJSON(batasData, {
   style: { color: '#525252', weight: 1, fillColor: '#ffffff', fillOpacity: 0.05 },
   onEachFeature(feature, layer) {
     const p = feature.properties
@@ -135,17 +150,24 @@ const daftarHasil = document.getElementById('results')
 
 function tampilkanHasil(list) {
   daftarHasil.innerHTML = ''
+  if (list.length === 0) {
+    const li = document.createElement('li')
+    li.className = 'px-1 py-1.5 text-sm text-stone-500'
+    li.textContent = 'Tidak ada faskes dengan nama itu. Coba kata kunci lain.'
+    daftarHasil.append(li)
+    return
+  }
   for (const item of list) {
     const li = document.createElement('li')
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className =
-      'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm ring-1 ring-stone-200 transition hover:bg-stone-100'
+      'flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm ring-1 ring-stone-200 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900'
     const dot = document.createElement('span')
     dot.className = 'h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white'
-    dot.style.backgroundColor = WARNA[item.props.jenis] ?? '#2563eb'
+    dot.style.backgroundColor = WARNA[item.props.jenis] ?? '#141414'
     const teks = document.createElement('span')
-    teks.textContent = `${item.props.nama} — ${item.props.jenis} (${item.props.kecamatan})`
+    teks.textContent = `${item.props.nama}, ${item.props.jenis} (${item.props.kecamatan})`
     btn.append(dot, teks)
     btn.addEventListener('click', () => {
       map.flyTo(item.latlng, 14, { duration: 0.8 })

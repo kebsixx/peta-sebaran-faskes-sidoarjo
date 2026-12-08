@@ -3,10 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Peta Sebaran Fasilitas Kesehatan Kabupaten Sidoarjo — UAS SIG</title>
+    <title>Peta Sebaran Fasilitas Kesehatan Kabupaten Sidoarjo | UAS SIG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <meta
       name="description"
-      content="Peta digital interaktif sebaran 33 rumah sakit dan 31 puskesmas Kabupaten Sidoarjo beserta buffer cakupan layanan 5 km dan 3 km. Tugas Akhir SIG — 3125600006 Muhammad Rizieq Anwar."
+      content="Peta digital interaktif sebaran 33 rumah sakit dan 31 puskesmas Kabupaten Sidoarjo beserta buffer cakupan layanan 5 km dan 3 km. Tugas Akhir SIG, 3125600006 Muhammad Rizieq Anwar."
     />
   </head>
   <body>
@@ -14,21 +20,24 @@
       <div id="map" class="absolute inset-0 z-0"></div>
 
       <aside
-        class="absolute left-3 top-3 z-[1000] w-[calc(100%-1.5rem)] max-w-sm overflow-hidden rounded-2xl bg-white/95 shadow-xl ring-1 ring-stone-900/10 backdrop-blur"
+        class="absolute left-3 top-3 z-[1000] w-[calc(100%-1.5rem)] max-w-sm overflow-hidden rounded-lg border border-stone-200 bg-white"
       >
         <div class="flex items-start justify-between gap-3 px-4 pb-2 pt-4">
           <div>
             <h1 class="text-base font-bold leading-snug text-stone-900">
               Sebaran Fasilitas Kesehatan<br />Kabupaten Sidoarjo
             </h1>
-            <p class="mt-1 text-xs text-stone-500">
-              3125600006 — Muhammad Rizieq Anwar · UAS Sistem Informasi Geografis
+            <p class="mt-1 text-[13px] text-stone-600">
+              3125600006 · Muhammad Rizieq Anwar · UAS Sistem Informasi Geografis
+            </p>
+            <p class="mt-1.5 text-[13px] leading-relaxed text-stone-600">
+              Jabon baru 17,2% tercakup buffer gabungan. Empat kecamatan belum memiliki rumah sakit.
             </p>
           </div>
           <button
             id="panelToggle"
             type="button"
-            class="shrink-0 rounded-lg bg-stone-100 px-2.5 py-1.5 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 hover:bg-stone-200 sm:hidden"
+            class="min-h-11 shrink-0 rounded-md bg-stone-900 px-3.5 text-xs font-semibold text-white hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 sm:hidden"
             aria-label="Tampilkan atau sembunyikan panel"
           >
             Panel
@@ -36,53 +45,60 @@
         </div>
 
         <div id="panelBody" class="max-h-[62dvh] overflow-y-auto px-4 pb-4">
-          <label class="block text-xs font-semibold uppercase tracking-wide text-stone-500" for="search">
+          <label class="block text-[13px] font-medium text-stone-600" for="search">
             Cari faskes
           </label>
           <input
             id="search"
             type="search"
             placeholder="Ketik nama RS / puskesmas…"
-            class="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/25"
+            class="mt-1.5 min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-stone-900 focus:ring-2 focus:ring-stone-900/20"
             autocomplete="off"
           />
+          <p id="statusMsg" role="status" class="mt-1.5 text-xs text-stone-600"></p>
           <ul id="results" class="mt-2 space-y-1"></ul>
 
-          <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-stone-500">Layer</p>
+          <p class="mt-4 text-[13px] font-medium text-stone-600">Layer</p>
           <div class="mt-2 space-y-2 text-sm">
-            <label class="flex cursor-pointer items-center gap-2.5">
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 py-1.5 sm:min-h-0 sm:py-0">
               <input type="checkbox" data-layer="rs" checked class="h-4 w-4 accent-red-600" />
               <span class="inline-block h-3 w-3 rounded-full bg-red-600 ring-2 ring-white"></span>
               Rumah Sakit (33)
             </label>
-            <label class="flex cursor-pointer items-center gap-2.5">
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 py-1.5 sm:min-h-0 sm:py-0">
               <input type="checkbox" data-layer="pusk" checked class="h-4 w-4 accent-emerald-600" />
               <span class="inline-block h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-white"></span>
               Puskesmas (31)
             </label>
-            <label class="flex cursor-pointer items-center gap-2.5">
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 py-1.5 sm:min-h-0 sm:py-0">
               <input type="checkbox" data-layer="buffer_rs" checked class="h-4 w-4 accent-rose-500" />
               <span class="inline-block h-3 w-4 rounded-sm bg-rose-300 ring-1 ring-rose-500"></span>
               Buffer RS radius 5 km
             </label>
-            <label class="flex cursor-pointer items-center gap-2.5">
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 py-1.5 sm:min-h-0 sm:py-0">
               <input type="checkbox" data-layer="buffer_pusk" checked class="h-4 w-4 accent-emerald-500" />
               <span class="inline-block h-3 w-4 rounded-sm bg-emerald-200 ring-1 ring-emerald-600"></span>
               Buffer Puskesmas radius 3 km
             </label>
-            <label class="flex cursor-pointer items-center gap-2.5">
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 py-1.5 sm:min-h-0 sm:py-0">
               <input type="checkbox" data-layer="batas" checked class="h-4 w-4 accent-stone-600" />
               <span class="inline-block h-0.5 w-4 bg-stone-500"></span>
               Batas kecamatan + statistik
             </label>
           </div>
 
-          <p class="mt-4 border-t border-stone-200 pt-3 text-[11px] leading-relaxed text-stone-500">
+          <p class="mt-4 border-t border-stone-200 pt-3 text-xs leading-relaxed text-stone-600">
             Klik titik faskes atau wilayah kecamatan untuk detail. Buffer adalah skenario cakupan
-            Euclidean (jarak lurus) — bukan waktu tempuh jaringan jalan.
+            Euclidean (jarak lurus), bukan waktu tempuh jaringan jalan.
           </p>
         </div>
       </aside>
+
+      <div
+        class="absolute bottom-2 right-5 z-[1000] rounded bg-white/80 px-1.5 py-0.5 text-[11px] text-stone-600"
+      >
+        &copy; OpenStreetMap contributors, HOT, Esri · Leaflet
+      </div>
     </div>
 
     <script type="module" src="/src/main.js"></script>
