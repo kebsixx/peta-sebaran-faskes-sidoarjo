@@ -80,6 +80,17 @@ try {
 L.geoJSON(faskesData, {
   pointToLayer(feature, latlng) {
     const p = feature.properties
+    if (p.jenis === 'RS') {
+      // Salib putih pada lingkaran merah: bentuk ikut membedakan RS, bukan warna saja.
+      return L.marker(latlng, {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-sm font-bold leading-none text-white ring-2 ring-white">+</div>',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        }),
+      })
+    }
     return L.circleMarker(latlng, {
       radius: 7,
       color: '#ffffff',
